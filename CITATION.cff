@@ -1,0 +1,13 @@
+cff-version: 1.2.0
+message: If you use this code or these weights, please cite the paper.
+title: "Lost in Generation: Benchmarking How Much of the Seen Image Survives EEG-to-Image Decoding"
+type: software
+authors:
+  - family-names: Ovi
+    given-names: Tanvir Hossain
+  - family-names: Simsek
+    given-names: Murat
+  - family-names: Chowdhury
+    given-names: A M Mahmud
+license: MIT
+repository-code: https://github.com/tanvir-ovi/Lost-in-Generation

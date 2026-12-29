@@ -1,0 +1,15 @@
+# analysis/ and scripts/
+numpy
+pandas
+scipy
+matplotlib
+torch
+safetensors
+huggingface_hub
+
+# notebooks/ (Google Colab)
+torchvision
+open-clip-torch==3.3.0
+pillow
+# Notebooks 7 and 8 install these versions themselves:
+# diffusers==0.31.0 transformers==4.46.3 accelerate==1.1.1 safetensors==0.4.5

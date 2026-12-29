@@ -1,0 +1,15 @@
+# Data and outputs of the notebooks
+00_project_admin/
+01_raw_data_reference/
+02_data_manifest/
+05_configs/
+06_precomputed_features/
+07_checkpoints/
+08_results/
+weights/
+
+# Python and Jupyter
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+.venv/

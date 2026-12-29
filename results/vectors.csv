@@ -1,0 +1,41 @@
+strategy,subject,seed,top1,top5,cosine
+Direct,sub-01,123,0.155,0.4,0.169978
+Direct,sub-02,42,0.165,0.38,0.165863
+Direct,sub-03,7,0.2,0.495,0.194212
+Direct,sub-04,123,0.265,0.56,0.202311
+Direct,sub-05,42,0.14,0.395,0.169762
+Direct,sub-06,123,0.15,0.5,0.182757
+Direct,sub-07,7,0.145,0.45,0.172784
+Direct,sub-08,7,0.31,0.565,0.22199
+Direct,sub-09,42,0.17,0.45,0.169712
+Direct,sub-10,42,0.205,0.595,0.215247
+Diffusion prior,sub-01,123,0.01,0.045,0.0847
+Diffusion prior,sub-02,42,0.02,0.05,0.0847
+Diffusion prior,sub-03,7,0.035,0.13,0.0914
+Diffusion prior,sub-04,123,0.02,0.09,0.0932
+Diffusion prior,sub-05,42,0.005,0.07,0.0968
+Diffusion prior,sub-06,123,0.01,0.085,0.0865
+Diffusion prior,sub-07,7,0.01,0.07,0.0919
+Diffusion prior,sub-08,7,0.005,0.095,0.0882
+Diffusion prior,sub-09,42,0.02,0.045,0.0862
+Diffusion prior,sub-10,42,0.02,0.07,0.0924
+Retrieval,sub-01,123,0.055,0.2,0.5411
+Retrieval,sub-02,42,0.07,0.225,0.5396
+Retrieval,sub-03,7,0.11,0.315,0.5615
+Retrieval,sub-04,123,0.13,0.335,0.5724
+Retrieval,sub-05,42,0.095,0.28,0.5495
+Retrieval,sub-06,123,0.085,0.265,0.5591
+Retrieval,sub-07,7,0.085,0.26,0.5553
+Retrieval,sub-08,7,0.17,0.35,0.5851
+Retrieval,sub-09,42,0.09,0.22,0.5532
+Retrieval,sub-10,42,0.135,0.34,0.575
+Corrected prior,sub-01,123,0.085,0.275,0.521272
+Corrected prior,sub-02,42,0.12,0.25,0.525209
+Corrected prior,sub-03,7,0.15,0.4,0.497143
+Corrected prior,sub-04,123,0.165,0.435,0.524369
+Corrected prior,sub-05,42,0.12,0.38,0.499945
+Corrected prior,sub-06,123,0.135,0.33,0.481794
+Corrected prior,sub-07,7,0.11,0.325,0.539411
+Corrected prior,sub-08,7,0.195,0.43,0.531371
+Corrected prior,sub-09,42,0.095,0.265,0.524569
+Corrected prior,sub-10,42,0.125,0.315,0.518912
