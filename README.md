@@ -118,7 +118,7 @@ python scripts/check_vectors.py    # downloads about 0.35 GB
 
 <h2 style="border-bottom: 1px solid lightgray; margin-bottom: 5px;">Trained weights</h2>
 
-The weights and vectors are on [Hugging Face](https://huggingface.co/Tanvir0vi/Lost-in-Generation).
+The weights and vectors are on [Hugging Face](https://huggingface.co/Tanvir0vi/Lost-in-Generation) (307 files, 12.7 GB).
 
 | Folder | Content |
 |---|---|
@@ -130,7 +130,7 @@ The weights and vectors are on [Hugging Face](https://huggingface.co/Tanvir0vi/L
 | `driving_vectors/`, `picture_vectors/` | vectors that entered the generator, and vectors of the 18,000 pictures it drew |
 
 ```bash
-python scripts/download_weights.py --encoder TSConv
+python scripts/download_weights.py --encoder TSConv   # 0.4 GB
 ```
 
 ```python

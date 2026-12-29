@@ -1,8 +1,8 @@
 """Download the trained weights and the vectors from Hugging Face into weights/.
 
-    python scripts/download_weights.py                 # everything, about 12 GB
-    python scripts/download_weights.py --encoder TSConv # one encoder, about 0.4 GB
-    python scripts/download_weights.py --vectors-only   # EEG, image and picture vectors, about 0.6 GB
+    python scripts/download_weights.py                  # everything, 12.7 GB
+    python scripts/download_weights.py --encoder TSConv # one encoder type, 0.4 GB (MLP 2.1 GB, XAttn-NCE 5.3 GB)
+    python scripts/download_weights.py --vectors-only   # EEG, image and picture vectors, 0.6 GB
 """
 import argparse
 
