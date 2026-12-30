@@ -3,7 +3,7 @@
 <h2 style="border-bottom: 1px solid lightgray;">Lost in Generation: Benchmarking How Much of the Seen Image<br/>Survives EEG-to-Image Decoding</h2>
 
 <p align="center">
-  <a href='#citation'><img src='https://img.shields.io/badge/Paper-under%20review-B31B1B.svg'></a>
+  <a href='#citation'><img src='https://img.shields.io/badge/Paper-coming%20soon-B31B1B.svg'></a>
   <a href='https://huggingface.co/Tanvir0vi/Lost-in-Generation'><img src='https://img.shields.io/badge/Weights-%F0%9F%A4%97%20Hugging%20Face-blue'></a>
   <a href='LICENSE'><img src='https://img.shields.io/badge/License-MIT-green.svg'></a>
   <img src='https://img.shields.io/badge/Python-3-3776AB.svg'>
@@ -263,7 +263,7 @@ This work uses [THINGS-EEG2](https://osf.io/3jk45/), [OpenCLIP](https://github.c
   title  = {Lost in Generation: Benchmarking How Much of the Seen Image Survives EEG-to-Image Decoding},
   author = {Ovi, Tanvir Hossain and Simsek, Murat and Chowdhury, A M Mahmud},
   year   = {2026},
-  note   = {Under review},
+  note   = {Unpublished manuscript},
   url    = {https://github.com/tanvir-ovi/Lost-in-Generation}
 }
 ```
