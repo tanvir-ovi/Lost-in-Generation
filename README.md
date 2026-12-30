@@ -17,43 +17,45 @@
 </p>
 
 <p align="center"><b>Overview.</b> The same 200 unseen images are followed from the EEG vector to the drawn picture. The
-question is asked twice: which image was shown? Flames mark trained models and snowflakes mark frozen models. The images
+question is asked at every step: which image was shown? Flames mark trained models and snowflakes mark frozen models. The images
 are drawn as icons here.</p>
 
 A pretrained image generator draws a realistic picture from almost any input, so a convincing picture does not show that
-the EEG was used. This benchmark identifies the shown image on both sides of a frozen generator and repeats every score
-with the EEG of another image. On THINGS-EEG2, with 10 subjects, it compares four EEG encoders and two image embedding
-spaces in 240 training runs, and three ways to drive the generator in 18,000 pictures.
+the EEG was used. This benchmark identifies the shown image before and after a frozen generator, follows the same images
+through every step, and repeats every score with the EEG of another image. On THINGS-EEG2, with 10 subjects, it compares
+four EEG encoders and two image embedding spaces in 240 training runs, and it scores 50,000 pictures.
 
-- The best encoder, TSConv, identifies **28.10%** of the 200 images from the EEG vector (chance is 0.5%).
-- Only **26%** of the identification survives the generator when the EEG vector is used directly, and **69%** survives
-  after retrieval of similar training images.
-- With the EEG of another image, identification falls to chance. CLIP similarity still keeps 76% to 82% of its value, and
-  FID does not change significantly.
+- From the true image vectors, the pictures identify **99.75%** of the 200 images, so the generator itself can keep an image.
+- The EEG vectors of the best encoder, TSConv, identify **28.50%** (chance is 0.5%). The pictures drawn directly from them
+  identify only **6.45%**. A diffusion prior or an average of similar training images raises this to about **12%**.
+- With the EEG of another image, the pictures identify the image that the EEG came from. CLIP similarity to the shown image
+  still keeps 73% to 81% of its value, and FID does not change significantly.
 
 
 <h2 style="border-bottom: 1px solid lightgray; margin-bottom: 5px;">Method</h2>
 
 An encoder turns the EEG of image $i$ into a unit-length vector $\mathbf{z}_i$. A strategy turns $\mathbf{z}_i$ into the
-vector $\mathbf{c}_i$ that drives Stable Diffusion 1.5 with IP-Adapter, and the drawn picture is encoded again as
+vector $\mathbf{c}_i$ that drives a frozen generator with IP-Adapter, and the drawn picture is encoded again as
 $\mathbf{u}_i$. With the vectors $\mathbf{v}_j$ of the $N=200$ test images, the Top-1 accuracy is
 
 $$A(\mathbf{q})=\frac{1}{N}\sum_{i=1}^{N}\mathbf{1}\Big[\mathbf{q}_i^{\top}\mathbf{v}_i\ge\max_{j}\mathbf{q}_i^{\top}\mathbf{v}_j\Big],$$
 
-and the share of the identification that survives the generator is
+and the share of the accuracy above chance that remains between two steps $\mathbf{a}$ and $\mathbf{b}$ is
 
-$$R=\frac{A(\mathbf{u})-1/N}{A(\mathbf{c})-1/N}.$$
+$$R_{\mathbf{a}\rightarrow\mathbf{b}}=\frac{A(\mathbf{b})-1/N}{A(\mathbf{a})-1/N}.$$
+
+$K$ is the share of the images identified from $\mathbf{z}$ that are still identified from $\mathbf{u}$.
 
 | Part | Choices |
 |---|---|
 | Encoders | **MLP-Cos** (cosine loss, 8.9 M parameters), **MLP-NCE** (contrastive loss, 8.9 M), **XAttn-NCE** (contrastive loss, 22.0 M), **TSConv** (contrastive loss, 1.6 M) |
 | Embedding spaces | CLIP ViT-H/14 (LAION-2B) and DINOv2 ViT-L/14 |
 | Driving strategies | **Direct** (the EEG vector), **Diffusion prior** (a small network that predicts the image vector), **Retrieval** (weighted average of the five closest training images) |
-| Inputs | paired EEG, shuffled EEG, random vectors |
+| Inputs | correct EEG, wrong EEG (the EEG of another test image), true image vector, text prompt only |
+| Generators | Stable Diffusion 1.5 (25 steps) and SDXL-Turbo (4 steps), both frozen, with IP-Adapter |
 | Splits | 1,454 training, 200 validation and 200 test concepts, with no concept in two parts |
 
-The notebooks and the saved files use short names. `V1`, `V2` and `V3` are MLP-Cos, MLP-NCE and XAttn-NCE. `C1`, `C2` and
-`C3` are Direct, Diffusion prior and Retrieval.
+Notebooks 4 and 5 use the short names `V1`, `V2` and `V3` for MLP-Cos, MLP-NCE and XAttn-NCE.
 
 
 <h2 style="border-bottom: 1px solid lightgray; margin-bottom: 5px;">Results</h2>
@@ -71,29 +73,46 @@ Top-1 and Top-5 accuracy among 200 test images, mean ± standard deviation over 
 
 #### Before and after the generator
 
-The generator was driven by MLP-NCE in the CLIP space, with the seed that had the lowest validation loss for each subject.
+Stable Diffusion 1.5 driven by TSConv in the CLIP space, with the seed that had the lowest validation loss for each subject.
 
 | Strategy | Input | Vector Top-1 (%) | Picture Top-1 (%) | CLIP cosine | DINOv2 cosine | FID ↓ |
 |---|---|:---:|:---:|:---:|:---:|:---:|
-| Direct | paired EEG | **19.05 ± 5.65** | 5.40 ± 2.04 | 0.293 | 0.027 | 234.29 |
-| | shuffled EEG | | 0.50 ± 0.33 | 0.240 | 0.005 | 236.26 |
-| | random vector | | 0.40 ± 0.52 | 0.229 | 0.007 | 252.79 |
-| Diffusion prior | paired EEG | 1.55 ± 0.93 | 0.35 ± 0.34 | 0.269 | 0.009 | 247.30 |
-| | shuffled EEG | | 0.35 ± 0.34 | 0.265 | 0.008 | 248.43 |
-| | random vector | | 0.55 ± 0.60 | 0.261 | 0.007 | 249.51 |
-| Retrieval | paired EEG | 10.25 ± 3.43 | **7.25 ± 2.40** | **0.384** | **0.057** | 172.09 |
-| | shuffled EEG | | 0.35 ± 0.34 | 0.290 | 0.010 | **171.94** |
-| | random vector | | 0.80 ± 0.75 | 0.259 | 0.012 | 187.12 |
+| No EEG | true image vector | 100.00 | 99.75 ± 0.26 | 0.785 | 0.611 | 113.73 |
+| | text prompt only | | 0.40 ± 0.32 | 0.283 | 0.009 | 263.89 |
+| Direct | correct EEG | **28.50 ± 7.18** | 6.45 ± 1.57 | 0.304 | 0.036 | 237.75 |
+| | wrong EEG | 0.30 ± 0.26 | 0.85 ± 0.71 | 0.245 | 0.006 | 235.98 |
+| Diffusion prior | correct EEG | 13.30 ± 3.20 | **12.15 ± 3.69** | 0.386 | 0.070 | 170.51 |
+| | wrong EEG | 0.35 ± 0.63 | 0.55 ± 0.55 | 0.283 | 0.011 | 169.43 |
+| Retrieval | correct EEG | 13.80 ± 2.43 | 12.00 ± 2.78 | **0.413** | **0.071** | **169.02** |
+| | wrong EEG | 0.15 ± 0.24 | 0.60 ± 0.39 | 0.302 | 0.011 | 169.52 |
 
-A corrected diffusion prior with 1,000 steps identified 13.00% of the images. It was tested only before the generator.
+| Strategy | EEG vector to picture | Driving vector to picture | Same images, *K* |
+|---|:---:|:---:|:---:|
+| Direct | 21% | 21% | 12% |
+| Diffusion prior | 42% | 91% | 23% |
+| Retrieval | 41% | 86% | 25% |
+
+The training photograph closest to the EEG vector, without any drawing, already identifies 10.60% of the images.
 
 <p align="center">
-  <img src="assets/results.png" width="92%" alt="Identification before and after the generator, and scores with shuffled EEG">
+  <img src="assets/results.png" width="92%" alt="Identification through the pipeline, and pictures from the correct and the wrong EEG">
 </p>
 
-<p align="center"><b>What survives the generator.</b> (a) Top-1 accuracy of the vector and of the drawn picture. Thin lines
-are subjects, and the dashed line is chance. (b) Score with shuffled EEG as a percentage of the score with paired EEG. A
-value near 100 means that the score does not notice the wrong EEG.</p>
+<p align="center"><b>Identification through the pipeline.</b> (a) EEG vector, driving vector and picture. Thin lines are
+subjects. (b) Pictures from the correct and the wrong EEG. Bars are means with 95% confidence intervals, and dashed lines
+are chance.</p>
+
+#### Other noise, generators and encoders
+
+Picture Top-1 accuracy (%).
+
+| Setting | Direct | Diffusion prior | Retrieval |
+|---|:---:|:---:|:---:|
+| Main setting | 6.45 ± 1.57 | 12.15 ± 3.69 | 12.00 ± 2.78 |
+| Second noise sample | 7.25 ± 1.38 | | 11.90 ± 2.93 |
+| Third noise sample | 7.45 ± 2.14 | | 12.35 ± 2.52 |
+| SDXL-Turbo | 7.60 ± 2.57 | 12.40 ± 2.83 | 11.95 ± 2.63 |
+| MLP-NCE encoder | 6.95 ± 2.62 | | 8.45 ± 2.54 |
 
 
 <h2 style="border-bottom: 1px solid lightgray; margin-bottom: 5px;">Quick reproduction</h2>
@@ -109,25 +128,29 @@ python analysis/plot_results.py    # the result figure
 
 Both scripts read only the tables in `results/`. They need no GPU, no dataset and no weights.
 
-The Top-1 accuracy of all 240 encoders can be recomputed from the released EEG vectors:
+Two more checks start from the released vectors:
 
 ```bash
-python scripts/check_vectors.py    # downloads about 0.35 GB
+python scripts/check_vectors.py        # Top-1 of all 240 encoders, downloads about 0.35 GB
+python scripts/nearest_photograph.py   # baseline without a generator, downloads about 0.16 GB
 ```
+
+In `results/pictures.csv.gz`, every row is one picture. A rank of 0 means that the image was identified, and columns that
+end in `_source` ask for the image that the EEG came from.
 
 
 <h2 style="border-bottom: 1px solid lightgray; margin-bottom: 5px;">Trained weights</h2>
 
-The weights and vectors are on [Hugging Face](https://huggingface.co/Tanvir0vi/Lost-in-Generation) (307 files, 12.7 GB).
+The weights and vectors are on [Hugging Face](https://huggingface.co/Tanvir0vi/Lost-in-Generation) (343 files, 12.0 GB).
 
 | Folder | Content |
 |---|---|
 | `encoders/<space>/<encoder>/` | 240 encoders, one file for each subject and seed |
 | `scalers/` | mean and standard deviation of the training EEG of each subject |
-| `priors/` | the diffusion prior of the paper and the corrected prior |
+| `priors/` | the diffusion prior of each subject |
 | `test_vectors/` | EEG vectors of the 200 test images for all 240 encoders |
 | `image_vectors/` | CLIP and DINOv2 vectors of the training and test images |
-| `driving_vectors/`, `picture_vectors/` | vectors that entered the generator, and vectors of the 18,000 pictures it drew |
+| `driving_vectors/`, `picture_vectors/` | vectors that entered the generator and vectors of the 50,000 pictures, one file for each setting in `results/runs.csv` |
 
 ```bash
 python scripts/download_weights.py --encoder TSConv   # 0.4 GB
@@ -141,6 +164,17 @@ from pretrained import identification, image_vectors, load_encoder, scale
 model = load_encoder(space="CLIP", encoder="TSConv", subject=8, seed=42)
 vectors = model(scale(eeg, subject=8))          # eeg: [200, 63, 250], averaged over the 80 repetitions
 print(identification(vectors, image_vectors("CLIP")["test"]))
+```
+
+The vectors of the pictures can be scored without a graphics processor:
+
+```python
+from pretrained import load_prior, picture_vectors, prior_vectors
+
+pictures = picture_vectors("SD1.5_TSConv_retrieval_correct_noise42", space="DINOv2")
+print(identification(pictures["sub-08"], image_vectors("DINOv2")["test"]))
+
+image_like = prior_vectors(load_prior(subject=8), vectors)   # multiply by pretrained.LENGTH to drive IP-Adapter
 ```
 
 
@@ -160,7 +194,7 @@ This repository does not redistribute the EEG recordings or the photographs.
 
 <h2 style="border-bottom: 1px solid lightgray; margin-bottom: 5px;">Training from scratch</h2>
 
-The notebooks were written for Google Colab. The encoders and the pictures ran on NVIDIA T4 (16 GB) and L4 (24 GB) GPUs.
+The notebooks were written for Google Colab. All experiments ran on NVIDIA T4 (16 GB) and L4 (24 GB) GPUs.
 
 1. Clone this repository to `MyDrive/Lost-in-Generation`.
 2. Put the data in place. `Visual_decoding_datasets.zip` holds the preprocessed EEG as
@@ -184,11 +218,9 @@ MyDrive/Lost-in-Generation/01_raw_data_reference/
 | `04_train_encoders_clip` | MLP-Cos, MLP-NCE and XAttn-NCE in the CLIP space, one run for each `MODEL_VARIANT` | ✓ |
 | `05_train_encoders_dinov2` | the same three encoders in the DINOv2 space | ✓ |
 | `06_train_tsconv` | TSConv in both spaces | ✓ |
-| `07_check_generator` | checks that the generator follows a CLIP vector | ✓ |
-| `08_draw_pictures` | trains the diffusion prior, draws the 18,000 pictures and scores them | ✓ |
-| `09_corrected_prior` | trains the corrected prior and scores its vectors | ✓ |
+| `07_draw_pictures` | trains the diffusion priors, draws the 50,000 pictures with both generators and scores them | ✓ |
 
-Finished runs are skipped when a notebook is started again. Notebooks 6 and 9 release the Colab runtime at the end. Set
+Finished runs are skipped when a notebook is started again. Notebooks 6 and 7 release the Colab runtime at the end. Set
 `SHUTDOWN_WHEN_FINISHED = False` to keep it.
 
 
@@ -200,14 +232,16 @@ Lost-in-Generation/
 │   ├── paper_numbers.py        # tables, confidence intervals and tests of the paper
 │   └── plot_results.py         # result figure
 ├── assets/                     # figures of this page
-├── notebooks/                  # 01 to 09, from the raw archives to the pictures
+├── notebooks/                  # 01 to 07, from the raw archives to the pictures
 ├── results/
 │   ├── encoders.csv            # 240 training runs
-│   ├── vectors.csv             # vectors before the generator, 10 subjects
-│   └── pictures.csv            # pictures, 3 strategies, 3 inputs, 10 subjects
+│   ├── runs.csv                # 25 settings, 10 subjects
+│   ├── pictures.csv.gz         # 50,000 pictures
+│   └── nearest_photograph.csv  # baseline without a generator
 ├── scripts/
 │   ├── check_vectors.py        # Top-1 of all encoders from the released vectors
-│   └── download_weights.py     # weights and vectors from Hugging Face
+│   ├── download_weights.py     # weights and vectors from Hugging Face
+│   └── nearest_photograph.py   # baseline without a generator
 ├── splits/                     # partition of the training concepts
 └── src/                        # data loading, encoders, scores and pretrained weights
 ```
@@ -217,8 +251,8 @@ Lost-in-Generation/
 
 This work uses [THINGS-EEG2](https://osf.io/3jk45/), [OpenCLIP](https://github.com/mlfoundations/open_clip),
 [DINOv2](https://github.com/facebookresearch/dinov2), [Diffusers](https://github.com/huggingface/diffusers),
-[Stable Diffusion 1.5](https://huggingface.co/stable-diffusion-v1-5/stable-diffusion-v1-5) and
-[IP-Adapter](https://huggingface.co/h94/IP-Adapter). The layer sizes of TSConv follow
+[Stable Diffusion 1.5](https://huggingface.co/stable-diffusion-v1-5/stable-diffusion-v1-5),
+[SDXL-Turbo](https://huggingface.co/stabilityai/sdxl-turbo) and [IP-Adapter](https://huggingface.co/h94/IP-Adapter). The layer sizes of TSConv follow
 [NICE](https://github.com/eeyhsong/NICE-EEG). We thank their authors.
 
 
