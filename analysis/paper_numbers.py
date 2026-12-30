@@ -147,15 +147,19 @@ def wrong_eeg(generator="SD1.5"):
         p = holm([wilcoxon(x, y) for x, y in zip(a, b)])
         print(f"{column:18s}" + "  ".join(f"{s} {100 * y.mean() / x.mean():.0f}% ({q:.3f})" for s, x, y, q in zip(STRATEGIES, a, b, p)))
     print("image that the EEG came from, CLIP Top-1:", ", ".join(f"{s} {score(s, 'clip_top1_source', 'wrong EEG', generator).mean():.2f}" for s in STRATEGIES))
-    direct, prompt = score("Direct", "clip_cosine", generator=generator), score("Text prompt only", "clip_cosine", "no EEG", generator)
-    print(f"CLIP cosine, Direct {direct.mean():.3f} against text prompt only {prompt.mean():.3f}: p = {wilcoxon(direct, prompt):.3f}\n")
+    prompt = score("Text prompt only", "clip_cosine", "no EEG", generator)
+    a = [score(s, "clip_cosine", generator=generator) for s in STRATEGIES]
+    p = holm([wilcoxon(x, prompt) for x in a])
+    print(f"CLIP cosine against text prompt only ({prompt.mean():.3f}), 3 tests:", ", ".join(f"{s} {x.mean():.3f} p_H = {q:.3f}" for s, x, q in zip(STRATEGIES, a, p)), "\n")
 
 
 def encoders_after_generator():
     print("TSConv minus MLP-NCE, Top-1 in percentage points")
-    for name, strategy, column in (("EEG vector", "Direct", "eeg_top1"), ("picture, Direct", "Direct", "clip_top1"), ("picture, Retrieval", "Retrieval", "clip_top1")):
-        a, b = score(strategy, column), score(strategy, column, network="MLP-NCE")
-        print(f"{name:19s}{(a - b).mean():+.2f}, p = {wilcoxon(a, b):.3f}")
+    print(f"EEG vector         {(score('Direct', 'eeg_top1') - score('Direct', 'eeg_top1', network='MLP-NCE')).mean():+.2f}")
+    a, b = ([score(s, "clip_top1", network=n) for s in ("Direct", "Retrieval")] for n in ("TSConv", "MLP-NCE"))
+    p = holm([wilcoxon(x, y) for x, y in zip(a, b)])
+    for s, x, y, q in zip(("Direct", "Retrieval"), a, b, p):
+        print(f"{'picture, ' + s:19s}{(x - y).mean():+.2f}, p_H = {q:.3f}")
     print("cosine between the driving vector and the shown image:", ", ".join(f"{s} {score(s, 'vector_cosine').mean():.2f}" for s in STRATEGIES))
 
 

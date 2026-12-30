@@ -25,7 +25,8 @@ the EEG was used. This benchmark identifies the shown image before and after a f
 through every step, and repeats every score with the EEG of another image. On THINGS-EEG2, with 10 subjects, it compares
 four EEG encoders and two image embedding spaces in 240 training runs, and it scores 50,000 pictures.
 
-- From the true image vectors, the pictures identify **99.75%** of the 200 images, so the generator itself can keep an image.
+- From the true image vectors, the pictures identify **99.75%** of the 200 images, so the generator itself can keep an image
+  identifiable.
 - The EEG vectors of the best encoder, TSConv, identify **28.50%** (chance is 0.5%). The pictures drawn directly from them
   identify only **6.45%**. A diffusion prior or an average of similar training images raises this to about **12%**.
 - With the EEG of another image, the pictures identify the image that the EEG came from. CLIP similarity to the shown image
@@ -113,6 +114,33 @@ Picture Top-1 accuracy (%).
 | Third noise sample | 7.45 ± 2.14 | | 12.35 ± 2.52 |
 | SDXL-Turbo | 7.60 ± 2.57 | 12.40 ± 2.83 | 11.95 ± 2.63 |
 | MLP-NCE encoder | 6.95 ± 2.62 | | 8.45 ± 2.54 |
+
+#### All 25 settings
+
+Picture Top-1 accuracy (%) in the CLIP space. The noise sample is the seed in the names of the settings.
+
+| Generator | Encoder | Strategy | Noise | No EEG | Correct EEG | Wrong EEG |
+|---|---|---|:---:|:---:|:---:|:---:|
+| Stable Diffusion 1.5 |  | True image vector | 42 | 99.75 ± 0.26 |  |  |
+| Stable Diffusion 1.5 |  | True image vector, unit length | 42 | 81.40 ± 1.81 |  |  |
+| Stable Diffusion 1.5 |  | Text prompt only | 42 | 0.40 ± 0.32 |  |  |
+| Stable Diffusion 1.5 | TSConv | Direct | 42 |  | 6.45 ± 1.57 | 0.85 ± 0.71 |
+| Stable Diffusion 1.5 | TSConv | Diffusion prior | 42 |  | 12.15 ± 3.69 | 0.55 ± 0.55 |
+| Stable Diffusion 1.5 | TSConv | Retrieval | 42 |  | 12.00 ± 2.78 | 0.60 ± 0.39 |
+| Stable Diffusion 1.5 | TSConv | Direct | 7 |  | 7.25 ± 1.38 |  |
+| Stable Diffusion 1.5 | TSConv | Retrieval | 7 |  | 11.90 ± 2.93 |  |
+| Stable Diffusion 1.5 | TSConv | Direct | 123 |  | 7.45 ± 2.14 |  |
+| Stable Diffusion 1.5 | TSConv | Retrieval | 123 |  | 12.35 ± 2.52 |  |
+| Stable Diffusion 1.5 | MLP-NCE | Direct | 42 |  | 6.95 ± 2.62 | 0.80 ± 0.59 |
+| Stable Diffusion 1.5 | MLP-NCE | Retrieval | 42 |  | 8.45 ± 2.54 | 0.70 ± 0.59 |
+| SDXL-Turbo |  | True image vector | 42 | 99.90 ± 0.21 |  |  |
+| SDXL-Turbo |  | Text prompt only | 42 | 0.50 ± 0.00 |  |  |
+| SDXL-Turbo | TSConv | Direct | 42 |  | 7.60 ± 2.57 | 0.40 ± 0.52 |
+| SDXL-Turbo | TSConv | Diffusion prior | 42 |  | 12.40 ± 2.83 | 0.55 ± 0.44 |
+| SDXL-Turbo | TSConv | Retrieval | 42 |  | 11.95 ± 2.63 | 0.40 ± 0.21 |
+
+The generator receives a vector with the mean length of the raw CLIP vectors, 22.2. The setting with unit length shows what
+happens without this scaling.
 
 
 <h2 style="border-bottom: 1px solid lightgray; margin-bottom: 5px;">Quick reproduction</h2>
