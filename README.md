@@ -289,7 +289,7 @@ This work uses [THINGS-EEG2](https://osf.io/3jk45/), [OpenCLIP](https://github.c
 ```bibtex
 @misc{ovi2026lostingeneration,
   title  = {Lost in Generation: Benchmarking How Much of the Seen Image Survives EEG-to-Image Decoding},
-  author = {Ovi, Tanvir Hossain and Simsek, Murat and Chowdhury, A M Mahmud},
+  author = {Ovi, Tanvir Hossain and Simsek, Murat and Uddin, Mohammad Shahab and Chowdhury, A M Mahmud},
   year   = {2026},
   note   = {Unpublished manuscript},
   url    = {https://github.com/tanvir-ovi/Lost-in-Generation}
